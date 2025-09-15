@@ -3,6 +3,9 @@ import requests
 import urllib3
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
+import json
+from datetime import date
+from PyPDF2 import PdfReader
 
 # disable SSL warnings
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -50,17 +53,89 @@ def download_pdfs(pdf_dict, out_dir, use_original_names):
                 print(f"Failed {filename}: {e}")
     print("\nDone! All PDFs saved in", out_dir)
 
+
+def make_shariah_law_json(out_dir, roll_no="i221281"):
+    data = {
+        "metadata": {
+            "file_name": f"ShariahLaw_{roll_no}.json",
+            "file_type": "json",
+            "total_rules_codes": 0,
+            "total_acts_ordinances": 0,
+            "total_orders_instructions": 0,
+            "created_on": str(date.today()),
+            "source": "Federal Shariat Court of Pakistan",
+            "description": "This file contains structured metadata about Rules & Codes, Acts/Ordinances, and Orders/Instructions relevant to Shariah law, linked with their downloadable PDF documents."
+        },
+        "rules_codes": [],
+        "acts_ordinances": [],
+        "orders_instructions": []
+    }
+
+    # loop through files in the download folder
+    for filename in sorted(os.listdir(out_dir)):
+        if not filename.lower().endswith(".pdf"):
+            continue
+
+        filepath = os.path.join(out_dir, filename)
+        # Extract title from inside the PDF
+        try:
+            reader = PdfReader(filepath)
+            first_page = reader.pages[0]
+            text = first_page.extract_text()
+            title = text.strip().split('\n')[0] if text else os.path.splitext(filename)[0].replace("_", " ")
+        except Exception as e:
+            print(f"Could not extract title from {filename}: {e}")
+            title = os.path.splitext(filename)[0].replace("_", " ")
+
+        entry = {
+            "sr_no": None,
+            "title": title,
+            "download_pdf": f"{out_dir}/{filename}",
+            "tagline": "NA"
+        }
+
+        if filename.startswith("Rules_Code"):
+            data["rules_codes"].append(entry)
+        elif filename.startswith("Acts_Ordinance"):
+            data["acts_ordinances"].append(entry)
+        elif filename.startswith("Orders_Instructions"):
+            data["orders_instructions"].append(entry)
+
+    # add serial numbers and counts
+    for cat in ["rules_codes", "acts_ordinances", "orders_instructions"]:
+        for idx, entry in enumerate(data[cat], start=1):
+            entry["sr_no"] = idx
+
+    total_rules_codes = len(data["rules_codes"])
+    total_acts_ordinances = len(data["acts_ordinances"])
+    total_orders_instructions = len(data["orders_instructions"])
+
+
+    data["metadata"]["total_rules_codes"] = total_rules_codes
+    data["metadata"]["total_acts_ordinances"] = total_acts_ordinances
+    data["metadata"]["total_orders_instructions"] = total_orders_instructions
+
+    # save JSON file
+    output_file = f"ShariahLaw_{roll_no}.json"
+    with open(output_file, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=4, ensure_ascii=False)
+
+    print(f"✅ JSON file created: {output_file}")
+
+
+
 def task1():
-    html = fetch_page(BASE_PAGE)
-    soup = BeautifulSoup(html, "lxml")
-    pdf_dict = get_pdf_links(soup, SECTIONS)
     download_choice = input("Do you want to download files? (y/n): ").strip().lower()
     if download_choice == 'y':
+        html = fetch_page(BASE_PAGE)
+        soup = BeautifulSoup(html, "lxml")
+        pdf_dict = get_pdf_links(soup, SECTIONS)
         name_choice = input("Save files with original names? (y for original / n for categorized): ").strip().lower()
         use_original_names = name_choice == 'y'
         download_pdfs(pdf_dict, OUT_DIR, use_original_names)
     else:
         print("Skipping download.")
+    make_shariah_law_json(OUT_DIR, roll_no="i221281")
 
 def task2():
     print("Task 2 not implemented yet.")
