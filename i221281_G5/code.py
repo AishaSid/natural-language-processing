@@ -1,40 +1,52 @@
-import requests
-from bs4 import BeautifulSoup
-import json
 import os
+import requests
+import urllib3
+from bs4 import BeautifulSoup
+from urllib.parse import urljoin
 
-# make sure PDFs folder exists
-os.makedirs("PDFs_G5", exist_ok=True)
+# disable SSL warnings
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-# Example: Federal Shariat Court Laws page
-url = "https://www.federalshariatcourt.gov.pk/en/laws/#1520835933857-fee61cac-98af"
-response = requests.get(url)
+BASE_PAGE = "https://www.federalshariatcourt.gov.pk/en/laws/"
+OUT_DIR = "PDFs_i221281"
+os.makedirs(OUT_DIR, exist_ok=True)
+
+# fetch page (with SSL fallback)
+try:
+    response = requests.get(BASE_PAGE, verify=True, timeout=20)
+except requests.exceptions.SSLError:
+    print("⚠️   SSL verify failed, retrying with verify=False...")
+    response = requests.get(BASE_PAGE, verify=False, timeout=20)
+
 soup = BeautifulSoup(response.text, "lxml")
 
-# find all PDF links on the page
-pdf_links = [a['href'] for a in soup.find_all('a', href=True) if a['href'].endswith(".pdf")]
+# tab ids from the HTML
+sections = {
+    "Rules_Code": "1520835933857-fee61cac-98af",
+    "Acts_Ordinance": "1520835933931-8e11499e-021b",
+    "Orders_Instructions": "1520913478001-20e6c342-9e5f",
+}
 
-data = []
+for category, div_id in sections.items():
+    container = soup.find("div", {"id": div_id})
+    if not container:
+        print(f"Could not find section: {category}")
+        continue
 
-for link in pdf_links[:1]:  # just test with first PDF
-    filename = link.split("/")[-1]
-    filepath = os.path.join("PDFs_G5", filename)
+    pdf_links = [urljoin(BASE_PAGE, a["href"]) for a in container.find_all("a", href=True) if a["href"].lower().endswith(".pdf")]
 
-    # download PDF
-    pdf_response = requests.get(link)
-    with open(filepath, "wb") as f:
-        f.write(pdf_response.content)
+    print(f"\n{category} → found {len(pdf_links)} PDFs")
+    for link in pdf_links:
+        filename = os.path.basename(link)
+        #filename = f"{category}_{idx}.pdf"
+        filepath = os.path.join(OUT_DIR, filename)
 
-    # prepare metadata
-    entry = {
-        "title": filename.replace(".pdf", ""),
-        "url": link,
-        "local_path": filepath,
-    }
-    data.append(entry)
+        try:
+            r = requests.get(link, verify=False, timeout=30)
+            with open(filepath, "wb") as f:
+                f.write(r.content)
+            print(f"✅ Downloaded {filename}")
+        except Exception as e:
+            print(f"Failed {filename}: {e}")
 
-# save to JSON
-with open("ShariahLaw_G5.json", "w", encoding="utf-8") as f:
-    json.dump(data, f, indent=4, ensure_ascii=False)
-
-print("✅ One law PDF downloaded and saved to JSON")
+print("\n🎉 Done! All PDFs saved in", OUT_DIR)
