@@ -2,45 +2,55 @@ import requests
 from bs4 import BeautifulSoup
 import json
 from datetime import datetime
-from tqdm import tqdm
+import os
 
-def scrape_fsc_cases(limit=5):
-    url = "https://www.federalshariatcourt.gov.pk/judgement.php"
-    base_url = "https://www.federalshariatcourt.gov.pk/"
-    
+HTML_FILE = "judgements_page.html"
+JSON_FILE = "ShariahJudgements_i221281.json"
+BASE_URL = "https://www.federalshariatcourt.gov.pk/"
+
+# -------------------------------------------------
+# Save HTML from website
+# -------------------------------------------------
+def save_html():
+    url = BASE_URL + "judgement.php"
     print(f"Fetching {url} ...")
-    response = requests.get(url, timeout=20)
+    response = requests.get(url, timeout=30)
     response.encoding = "utf-8"
-    soup = BeautifulSoup(response.text, "html.parser")
     
-    # Find the *main judgment table* (border=1, width=100%)
+    with open(HTML_FILE, "w", encoding="utf-8") as f:
+        f.write(response.text)
+    
+    print(f"✅ Saved HTML to {HTML_FILE}")
+
+# -------------------------------------------------
+# Parse HTML into JSON
+# -------------------------------------------------
+def parse_html_to_json(limit=5):
+    if not os.path.exists(HTML_FILE):
+        print(f"❌ HTML file {HTML_FILE} not found. Please download it first.")
+        return
+    
+    with open(HTML_FILE, "r", encoding="utf-8") as f:
+        html = f.read()
+    
+    soup = BeautifulSoup(html, "lxml")
+    
     case_table = soup.find("table", {"border": "1", "width": "100%"})
     if not case_table:
-        print("❌ Case table not found!")
-        return None
+        print("❌ Could not find case table in HTML.")
+        return
     
     rows = case_table.find_all("tr")
-    print(f"Found {len(rows)-1} data rows (excluding header).")
-    
-    if len(rows) <= 1:
-        print("❌ No case rows found!")
-        return None
-    
-    # Process only first `limit` rows after header
-    data_rows = rows[1:1+limit]
-    
     cases = []
-    for row in tqdm(data_rows, desc="Scraping Cases", unit="case"):
+    count = 0
+    
+    for row in rows[1:]:  # skip header
         cols = row.find_all("td")
         if len(cols) < 9:
-            # TQDM might not print this warning correctly, but we'll keep it
-            tqdm.write(f"⚠️ Skipping a row, not enough columns.")
             continue
         
         sr_no = cols[0].get_text(strip=True)
-        # Fallback: if sr_no isn't a number, skip
         if not sr_no.isdigit():
-            tqdm.write(f"⚠️ Skipping row with invalid Sr. No: {sr_no}")
             continue
         
         case_no = cols[1].get_text(strip=True)
@@ -51,11 +61,10 @@ def scrape_fsc_cases(limit=5):
         sections = cols[6].get_text(strip=True) or "NA"
         citations = cols[7].get_text(strip=True) or "NA"
         
-        # PDF link
         pdf_link = cols[8].find("a")
-        download_pdf = base_url + pdf_link["href"] if pdf_link else "NA"
+        download_pdf = BASE_URL + pdf_link["href"] if pdf_link else "NA"
         
-        case_data = {
+        cases.append({
             "sr_no": int(sr_no),
             "case_no": case_no,
             "case_title": case_title,
@@ -66,14 +75,16 @@ def scrape_fsc_cases(limit=5):
             "citations": citations,
             "download_pdf": download_pdf,
             "tagline": "NA"
-        }
-        cases.append(case_data)
-        # The print statement is replaced by the TQDM progress bar
+        })
+        
+        count += 1
+        print(f"✅ Scraped case {sr_no}: {case_no}")
+        if count >= limit:
+            break
     
-    # Final JSON structure
     output = {
         "metadata": {
-            "file_name": "case_summary_data.json",
+            "file_name": JSON_FILE,
             "file_type": "json",
             "total_cases": len(cases),
             "created_on": datetime.today().strftime("%Y-%m-%d"),
@@ -83,25 +94,47 @@ def scrape_fsc_cases(limit=5):
         "cases": cases
     }
     
-    with open("case_summary_data.json", "w", encoding="utf-8") as f:
+    with open(JSON_FILE, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
     
-    print("🎉 Scraping complete. Saved to case_summary_data.json")
-    return output
+    print(f"🎉 Saved {len(cases)} cases to {JSON_FILE}")
 
+# -------------------------------------------------
+# Combined option
+# -------------------------------------------------
+def download_and_parse(limit=5):
+    save_html()
+    parse_html_to_json(limit=limit)
 
+# -------------------------------------------------
+# Menu
+# -------------------------------------------------
+def main_menu():
+    while True:
+        print("\n=== Federal Shariat Court Scraper ===")
+        print("1. Download HTML from website")
+        print("2. Parse saved HTML to JSON")
+        print("3. Download & Parse (fresh)")
+        print("4. Exit")
+        
+        choice = input("Enter your choice (1-4): ").strip()
+        
+        if choice == "1":
+            save_html()
+        elif choice == "2":
+            limit = input("Enter number of cases to scrape (default 5): ").strip()
+            limit = int(limit) if limit.isdigit() else 5
+            parse_html_to_json(limit=limit)
+        elif choice == "3":
+            limit = input("Enter number of cases to scrape (default 5): ").strip()
+            limit = int(limit) if limit.isdigit() else 5
+            download_and_parse(limit=limit)
+        elif choice == "4":
+            print("👋 Exiting...")
+            break
+        else:
+            print("⚠️ Invalid choice. Please enter 1-4.")
+
+# -------------------------------------------------
 if __name__ == "__main__":
-    total_cases = 12530
-    try:
-        num_to_scrape = int(input(f"How many cases would you like to scrape? (Total: {total_cases}, Default: 5): ") or 5)
-        if num_to_scrape > total_cases:
-            print(f"⚠️ Number exceeds total cases. Scraping all {total_cases} cases.")
-            num_to_scrape = total_cases
-    except ValueError:
-        print("Invalid input. Defaulting to 5 cases.")
-        num_to_scrape = 5
-
-    data = scrape_fsc_cases(limit=num_to_scrape)
-    if data:
-        # The final print is optional as the function already confirms completion
-        pass
+    main_menu()
