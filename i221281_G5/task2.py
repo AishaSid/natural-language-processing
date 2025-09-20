@@ -20,14 +20,14 @@ def save_html():
     with open(HTML_FILE, "w", encoding="utf-8") as f:
         f.write(response.text)
     
-    print(f"✅ Saved HTML to {HTML_FILE}")
+    print(f"Saved HTML to {HTML_FILE}")
 
 # -------------------------------------------------
 # Parse HTML into JSON
 # -------------------------------------------------
 def parse_html_to_json(limit=5):
     if not os.path.exists(HTML_FILE):
-        print(f"❌ HTML file {HTML_FILE} not found. Please download it first.")
+        print(f"HTML file {HTML_FILE} not found. Please download it first.")
         return
     
     with open(HTML_FILE, "r", encoding="utf-8") as f:
@@ -37,7 +37,7 @@ def parse_html_to_json(limit=5):
     
     case_table = soup.find("table", {"border": "1", "width": "100%"})
     if not case_table:
-        print("❌ Could not find case table in HTML.")
+        print("Could not find case table in HTML.")
         return
     
     rows = case_table.find_all("tr")
@@ -78,7 +78,7 @@ def parse_html_to_json(limit=5):
         })
         
         count += 1
-        print(f"✅ Scraped case {sr_no}: {case_no}")
+        print(f"Scraped case {sr_no}: {case_no}")
         if count >= limit:
             break
     
@@ -97,7 +97,7 @@ def parse_html_to_json(limit=5):
     with open(JSON_FILE, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
     
-    print(f"🎉 Saved {len(cases)} cases to {JSON_FILE}")
+    print(f"Saved {len(cases)} cases to {JSON_FILE}")
 
 # -------------------------------------------------
 # Combined option
@@ -130,10 +130,10 @@ def main_menu():
             limit = int(limit) if limit.isdigit() else 5
             download_and_parse(limit=limit)
         elif choice == "4":
-            print("👋 Exiting...")
+            print("Exiting...")
             break
         else:
-            print("⚠️ Invalid choice. Please enter 1-4.")
+            print("Invalid choice. Please enter 1-4.")
 
 # -------------------------------------------------
 if __name__ == "__main__":

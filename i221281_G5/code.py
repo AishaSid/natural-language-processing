@@ -18,11 +18,8 @@ SECTIONS = {
 }
 
 def fetch_page(url):
-    try:
-        response = requests.get(url, verify=True, timeout=20)
-    except requests.exceptions.SSLError:
-        print("⚠️   SSL verify failed, retrying with verify=False...")
-        response = requests.get(url, verify=False, timeout=20)
+   
+    response = requests.get(url, verify=False, timeout=20)
     return response.text
 
 def get_pdf_info(soup, sections):
@@ -90,7 +87,7 @@ def download_and_generate_json(pdf_info_dict, out_dir, use_original_names, roll_
                     r = requests.get(link, verify=False, timeout=30)
                     with open(filepath, "wb") as f:
                         f.write(r.content)
-                    print(f"✅ Downloaded {filename}")
+                    print(f"Downloaded {filename}")
                     file_path_to_save = filepath
                 except Exception as e:
                     print(f"Failed to download or process {filename}: {e}")
@@ -116,7 +113,7 @@ def download_and_generate_json(pdf_info_dict, out_dir, use_original_names, roll_
     with open(output_file, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=4, ensure_ascii=False)
 
-    print(f"\n✅ JSON file created: {output_file}")
+    print(f"\nJSON file created: {output_file}")
     if download_files:
         print("Done! All PDFs downloaded and JSON file generated in", out_dir)
     else:
