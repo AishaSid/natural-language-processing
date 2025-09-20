@@ -1,0 +1,114 @@
+{
+    "metadata": {
+        "file_name": "ShariahLaw_i221281.json",
+        "file_type": "json",
+        "total_rules_codes": 9,
+        "total_acts_ordinances": 4,
+        "total_orders_instructions": 3,
+        "created_on": "2025-09-15",
+        "source": "Federal Shariat Court of Pakistan",
+        "description": "This file contains structured metadata about Rules & Codes, Acts/Ordinances, and Orders/Instructions relevant to Shariah law, linked with their downloadable PDF documents."
+    },
+    "rules_codes": [
+        {
+            "sr_no": 1,
+            "title": "Rules of Business, 1973 (As Amended up to 11th September, 2024)",
+            "download_pdf": "PDFs_i221281\\Laws\\Rules_Code_1.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 2,
+            "title": "Civil Servants (Conduct) Rules,1964 (Estacode 21 edition)",
+            "download_pdf": "PDFs_i221281\\Laws\\Rules_Code_2.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 3,
+            "title": "Civil Servants (Efficiency and Discipline) Rules, 2020 (Estacode 21 edition)",
+            "download_pdf": "PDFs_i221281\\Laws\\Rules_Code_3.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 4,
+            "title": "Civil Servant Revised Leave Rules,1980 (Estacode 21 edition)",
+            "download_pdf": "PDFs_i221281\\Laws\\Rules_Code_4.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 5,
+            "title": "Civil Servants (Confirmation) Rules, 1993 (Estacode 21 edition)",
+            "download_pdf": "PDFs_i221281\\Laws\\Rules_Code_5.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 6,
+            "title": "Federal Services Medical Attendance Rules,1990 (updated 2021)",
+            "download_pdf": "PDFs_i221281\\Laws\\Rules_Code_6.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 7,
+            "title": "Amended Civil Servants (Seniority) Rules, 1993 (Estacode 21 edition)",
+            "download_pdf": "PDFs_i221281\\Laws\\Rules_Code_7.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 8,
+            "title": "Public Procurement Rules, 2004",
+            "download_pdf": "PDFs_i221281\\Laws\\Rules_Code_8.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 9,
+            "title": "Estacode (Edition 2021)",
+            "download_pdf": "PDFs_i221281\\Laws\\Rules_Code_9.pdf",
+            "tagline": "NA"
+        }
+    ],
+    "acts_ordinances": [
+        {
+            "sr_no": 1,
+            "title": "Offences Against Property (Enforcement of Hudood) Ordinance, 1979",
+            "download_pdf": "PDFs_i221281\\Laws\\Acts_Ordinance_1.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 2,
+            "title": "Offence of Zina (Enforcement of Hudood) Ordinance, 1979",
+            "download_pdf": "PDFs_i221281\\Laws\\Acts_Ordinance_2.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 3,
+            "title": "Offence of Qazf (Enforcement of Hadd) Ordinance, 1979",
+            "download_pdf": "PDFs_i221281\\Laws\\Acts_Ordinance_3.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 4,
+            "title": "The Civil Servants Act, 1973",
+            "download_pdf": "PDFs_i221281\\Laws\\Acts_Ordinance_4.pdf",
+            "tagline": "NA"
+        }
+    ],
+    "orders_instructions": [
+        {
+            "sr_no": 1,
+            "title": "The Constitution of Islamic Republic of Pakistan, 1973",
+            "download_pdf": "PDFs_i221281\\Laws\\Orders_Instructions_1.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 2,
+            "title": "Prohibition (Enforcement of Hadd) Order,1979.pdf",
+            "download_pdf": "PDFs_i221281\\Laws\\Orders_Instructions_2.pdf",
+            "tagline": "NA"
+        },
+        {
+            "sr_no": 3,
+            "title": "Secretariat Instructions",
+            "download_pdf": "PDFs_i221281\\Laws\\Orders_Instructions_3.pdf",
+            "tagline": "NA"
+        }
+    ]
+}
