@@ -62,7 +62,7 @@ def parse_html_to_json(limit=5):
         citations = cols[7].get_text(strip=True) or "NA"
         
         pdf_link = cols[8].find("a")
-        download_pdf = BASE_URL + pdf_link["href"] if pdf_link else "NA"
+        pdf_url = BASE_URL + pdf_link["href"] if pdf_link else "NA"
         
         cases.append({
             "sr_no": int(sr_no),
@@ -73,7 +73,11 @@ def parse_html_to_json(limit=5):
             "judgment_date": judgment_date,
             "sections": sections,
             "citations": citations,
-            "download_pdf": download_pdf,
+            "pdf_url": pdf_url,
+            "download_pdf": {
+                "directory": "NA",
+                "file_name": "NA"
+            },
             "tagline": "NA"
         })
         
@@ -100,6 +104,75 @@ def parse_html_to_json(limit=5):
     print(f"Saved {len(cases)} cases to {JSON_FILE}")
 
 # -------------------------------------------------
+# Download PDFs from JSON
+# -------------------------------------------------
+def download_pdfs_from_json():
+    if not os.path.exists(JSON_FILE):
+        print(f"JSON file {JSON_FILE} not found. Please create it first.")
+        return
+
+    with open(JSON_FILE, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    cases = data.get("cases", [])
+    if not cases:
+        print("No cases found in JSON file.")
+        return
+
+    pdf_dir = "PDFs_i221281/ReportingJudgements"
+    os.makedirs(pdf_dir, exist_ok=True)
+
+    for case in cases:
+        pdf_url = case.get("pdf_url")
+        if not pdf_url or pdf_url == "NA":
+            continue  # skip invalid URLs
+
+        try:
+            # Build file name
+            file_name = os.path.basename(pdf_url.strip())
+            if not file_name.lower().endswith(".pdf") or not file_name:
+                case_no = case.get("case_no", "unknown").replace("/", "_")
+                file_name = f"{case_no}.pdf"
+
+            file_path = os.path.join(pdf_dir, file_name)
+
+            # If file already exists, skip download but update JSON
+            if os.path.exists(file_path):
+                print(f"⏩ Skipped (already exists): {file_name}")
+                case.setdefault("download_pdf", {})
+                case["download_pdf"]["directory"] = pdf_dir
+                case["download_pdf"]["file_name"] = file_name
+                continue
+
+            # Download fresh
+            response = requests.get(pdf_url, timeout=20)
+            response.raise_for_status()
+
+            if not response.content or len(response.content) < 500:  # broken file
+                print(f"⚠️ Skipping invalid PDF: {pdf_url}")
+                continue
+
+            with open(file_path, "wb") as f:
+                f.write(response.content)
+
+            print(f"✅ Downloaded {file_name}")
+
+            # Update JSON
+            case.setdefault("download_pdf", {})
+            case["download_pdf"]["directory"] = pdf_dir
+            case["download_pdf"]["file_name"] = file_name
+
+        except requests.exceptions.RequestException as e:
+            print(f"❌ Error downloading {pdf_url}: {e}")
+        except Exception as e:
+            print(f"❌ Unexpected error for {pdf_url}: {e}")
+
+    # Save JSON updates
+    with open(JSON_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+    print("✨ Updated JSON with PDF download information.")
+# -------------------------------------------------
 # Combined option
 # -------------------------------------------------
 def download_and_parse(limit=5):
@@ -115,9 +188,10 @@ def main_menu():
         print("1. Download HTML from website")
         print("2. Parse saved HTML to JSON")
         print("3. Download & Parse (fresh)")
-        print("4. Exit")
+        print("4. Download PDFs from JSON")
+        print("5. Exit")
         
-        choice = input("Enter your choice (1-4): ").strip()
+        choice = input("Enter your choice (1-5): ").strip()
         
         if choice == "1":
             save_html()
@@ -130,10 +204,12 @@ def main_menu():
             limit = int(limit) if limit.isdigit() else 5
             download_and_parse(limit=limit)
         elif choice == "4":
+            download_pdfs_from_json()
+        elif choice == "5":
             print("Exiting...")
             break
         else:
-            print("Invalid choice. Please enter 1-4.")
+            print("Invalid choice. Please enter 1-5.")
 
 # -------------------------------------------------
 if __name__ == "__main__":

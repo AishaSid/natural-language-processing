@@ -7,7 +7,7 @@ from urllib.parse import urljoin
 
 BASE_URL = "https://www.federalshariatcourt.gov.pk/en/leading-judgements/"
 OUTPUT_JSON = "leading_judgements.json"
-DOWNLOAD_DIR = "PDFs_i221281"
+DOWNLOAD_DIR = "PDFs_i221281/LeadingJudgements"
 
 # -------------------------------------------------
 # Scrape leading judgements
